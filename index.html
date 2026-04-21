@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>QuickThinking Series</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#020617;
+  color:white;
+  text-align:center;
+}
+
+.container{
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+}
+
+img{
+  width:100%;
+  border-radius:12px;
+}
+
+.option{
+  display:block;
+  margin:8px;
+  padding:12px;
+  border:1px solid #aaa;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.option:hover{
+  background:#3949ab;
+}
+
+.timer{
+  height:8px;
+  background:red;
+  margin-top:10px;
+  transition:width 1s linear;
+}
+
+button{
+  padding:12px 25px;
+  font-size:18px;
+  border:none;
+  border-radius:8px;
+  background:#28a745;
+  color:white;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div id="app"></div>
+</div>
+
+<script>
+
+// ---------------- DATA ----------------
+const slides = [
+{ img:"Slide2.png", answer:2 },
+{ img:"Slide3.png", answer:1 },
+{ img:"Slide4.png", answer:1 },
+{ img:"Slide5.png", answer:1 },
+{ img:"Slide6.png", answer:2 }
+];
+
+const explanations = [
+"Slide8.png",
+"Slide9.png",
+"Slide10.png",
+"Slide11.png",
+"Slide12.png"
+];
+
+// ---------------- VARIABLES ----------------
+let i = 0;
+let score = 0;
+let userAnswers = new Array(slides.length).fill(null);
+let timer;
+
+// ---------------- START ----------------
+function showIntro(){
+document.getElementById("app").innerHTML = `
+<h1>NEET QTQS ⚡</h1>
+<p>Test your speed & accuracy</p>
+<button onclick="startQuiz()">Start Test</button>
+`;
+}
+
+function startQuiz(){
+i = 0;
+score = 0;
+userAnswers.fill(null);
+showQuestion();
+}
+
+// ---------------- QUESTIONS ----------------
+function showQuestion(){
+
+if(i >= slides.length){
+showScore();
+return;
+}
+
+let s = slides[i];
+
+document.getElementById("app").innerHTML = `
+<img src="${s.img}">
+
+<div class="option" onclick="select(0)">A</div>
+<div class="option" onclick="select(1)">B</div>
+<div class="option" onclick="select(2)">C</div>
+<div class="option" onclick="select(3)">D</div>
+
+<div class="timer" id="bar"></div>
+`;
+
+startTimer(7, nextQuestion);
+}
+
+// ---------------- SELECT ----------------
+function select(ans){
+userAnswers[i] = ans;
+
+// highlight selection
+let ops = document.getElementsByClassName("option");
+for(let o of ops) o.style.background="";
+ops[ans].style.background="#00c853";
+}
+
+// ---------------- TIMER ----------------
+function startTimer(duration, callback){
+
+let t = duration;
+let bar = document.getElementById("bar");
+bar.style.width = "100%";
+
+clearInterval(timer);
+
+timer = setInterval(()=>{
+t--;
+bar.style.width = (t/duration)*100 + "%";
+
+if(t <= 0){
+clearInterval(timer);
+callback();
+}
+},1000);
+}
+
+// ---------------- NEXT ----------------
+function nextQuestion(){
+
+if(userAnswers[i] === null){
+score += 0;
+}
+else if(userAnswers[i] === slides[i].answer){
+score += 4;
+}
+else{
+score -= 1;
+}
+
+i++;
+showQuestion();
+}
+
+// ---------------- SCORE ----------------
+function showScore(){
+
+let message = "";
+
+if(score === slides.length * 4){
+message = "🔥 Perfect Score! Outstanding!";
+}
+else if(score >= slides.length * 2){
+message = "👏 Great Job! You're doing very well!";
+}
+else if(score > 0){
+message = "👍 Good effort! Keep improving!";
+}
+else{
+message = "💪 Don't worry! Practice makes perfect!";
+}
+
+document.getElementById("app").innerHTML = `
+<h1>Your Score: ${score}</h1>
+<h2>${message}</h2>
+<div class="timer" id="bar"></div>
+`;
+
+startTimer(7, showExplanations);
+}
+
+// ---------------- EXPLANATIONS ----------------
+let wrongList = [];
+let expIndex = 0;
+
+function showExplanations(){
+
+wrongList = [];
+
+for(let j=0; j<slides.length; j++){
+if(userAnswers[j] === null || userAnswers[j] !== slides[j].answer){
+wrongList.push(j);
+}
+}
+
+if(wrongList.length === 0){
+document.getElementById("app").innerHTML = `
+<h2>🎉 All answers correct!</h2>
+<button onclick="location.reload()">Restart</button>
+`;
+return;
+}
+
+expIndex = 0;
+showNextExplanation();
+}
+
+function showNextExplanation(){
+
+if(expIndex >= wrongList.length){
+document.getElementById("app").innerHTML = `
+<h2>End of Review ✅</h2>
+<button onclick="location.reload()">Restart</button>
+`;
+return;
+}
+
+let qIndex = wrongList[expIndex];
+
+document.getElementById("app").innerHTML = `
+<img src="${explanations[qIndex]}">
+<div class="timer" id="bar"></div>
+`;
+
+startTimer(7, ()=>{
+expIndex++;
+showNextExplanation();
+});
+}
+
+// ---------------- INIT ----------------
+showIntro();
+
+</script>
+
+</body>
+</html>
